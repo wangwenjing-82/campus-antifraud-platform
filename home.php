@@ -132,7 +132,6 @@ body { font-family:"微软雅黑", "PingFang SC", sans-serif; background:#eef3f9
 <a class="cta" href="quiz.php?category_id=1">开始答题测试 →</a>
 </div>
 </div>
-
 <!-- 数据概览 -->
 <div class="stats">
 <div class="inner">
@@ -149,6 +148,7 @@ body { font-family:"微软雅黑", "PingFang SC", sans-serif; background:#eef3f9
 <input type="text" name="keyword" placeholder="搜索反诈知识，如：刷单、钓鱼、木马">
 <button type="submit">搜索</button>
 </form>
+
 <h2 class="sec-title">热门推荐</h2>
 <div class="hot-list">
 <?php foreach ($hot as $h): ?>
@@ -159,6 +159,7 @@ body { font-family:"微软雅黑", "PingFang SC", sans-serif; background:#eef3f9
 </a>
 <?php endforeach; ?>
 </div>
+
 <h2 class="sec-title">选择学习分类</h2>
 <div class="cards">
 <?php foreach ($cats as $c): ?>
