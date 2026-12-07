@@ -26,6 +26,18 @@ $res = $conn->query($sql);
 while ($row = $res->fetch_assoc()) {
     $videos[] = $row;
 }
+
+// 5. 查我的答题记录，JOIN 试卷表拿试卷标题
+$sql2 = "SELECT p.title, ar.score, ar.correct_rate, ar.submit_time
+        FROM answer_record ar
+        JOIN paper p ON ar.paper_id = p.id
+        WHERE ar.student_id = $my_id
+        ORDER BY ar.submit_time DESC";
+$quizzes = [];
+$res2 = $conn->query($sql2);
+while ($row = $res2->fetch_assoc()) {
+    $quizzes[] = $row;
+}
 $conn->close();
 ?>
 <!DOCTYPE html>
@@ -45,6 +57,7 @@ th { background:#185fa5; color:#fff; }
 .bar i { display:block; height:100%; background:#378add; }
 .ok { color:#0f6e56; font-weight:bold; }
 .ongoing { color:#ba7517; }
+.warn { color:#a32d2d; font-weight:bold; }
 </style>
 </head>
 <body>
@@ -66,6 +79,18 @@ th { background:#185fa5; color:#fff; }
 <?php echo $v['status']==='finished' ? '已完成' : '学习中'; ?>
 </td>
 <td><?php echo htmlspecialchars($v['last_update_time'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+</tr>
+<?php endforeach; ?>
+</table>
+<h2>二、答题成绩</h2>
+<table>
+<tr><th>试卷名称</th><th>得分</th><th>正确率</th><th>提交时间</th></tr>
+<?php foreach ($quizzes as $q): ?>
+<tr>
+<td><?php echo htmlspecialchars($q['title'], ENT_QUOTES, 'UTF-8'); ?></td>
+<td class="<?php echo $q['score'] >= 60 ? 'ok' : 'warn'; ?>"><?php echo $q['score']; ?> 分</td>
+<td><?php echo $q['correct_rate']; ?>%</td>
+<td><?php echo htmlspecialchars($q['submit_time'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
 </tr>
 <?php endforeach; ?>
 </table>
