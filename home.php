@@ -175,8 +175,10 @@ body { font-family:"微软雅黑", "PingFang SC", sans-serif; background:#eef3f9
 <h2 class="sec-title">平台功能</h2>
 <div class="funcs">
 <a class="func" href="quiz.php?category_id=1"><b>在线答题</b><span>学完就测，自动判分看成绩</span></a>
+<?php if (isset($_SESSION['user_id']) && ($_SESSION['role'] === 'admin' || $_SESSION['role'] === 'teacher')): ?>
 <a class="func" href="stats.php"><b>学习统计</b><span>按班级、个人查看学习情况</span></a>
 <a class="func" href="admin.php"><b>后台管理</b><span>用户、题库、记录统一管理</span></a>
+<?php endif; ?>
 </div>
 
 </div>
