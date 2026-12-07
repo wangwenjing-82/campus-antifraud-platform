@@ -67,6 +67,37 @@ video { width:100%; border-radius:10px; background:#000; }
 <?php if ($res['type'] === 'article'): ?>
 <!-- 图文：显示正文，nl2br 把换行变成网页的换行 -->
 <div class="content"><?php echo nl2br(htmlspecialchars($res['content'], ENT_QUOTES, 'UTF-8')); ?></div>
+<!-- 图文：标记已学按钮 -->
+<div style="margin-top:16px;">
+<button id="btnLearned" type="button"
+        style="padding:10px 24px;background:#0f6e56;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">
+标记已学
+</button>
+<span id="learnMsg" style="margin-left:12px;color:#66788a;font-size:14px;"></span>
+</div>
+<script>
+// 图文标记已学：点按钮异步上报，写入 material_record
+var btn = document.getElementById('btnLearned');
+btn.addEventListener('click', function() {
+    var data = new FormData();
+    data.append('resource_id', <?php echo $res['id']; ?>);   // 只传资源id，身份由后端从session取
+
+    fetch('save_material.php', { method: 'POST', body: data })
+        .then(function(resp) { return resp.json(); })
+        .then(function(result) {
+            var msg = document.getElementById('learnMsg');
+            if (result.ok) {
+                msg.textContent = '已记录，可在「我的学习」里查看';
+                msg.style.color = '#0f6e56';
+                btn.disabled = true;          // 记录成功就禁用按钮，防重复点
+            } else {
+                msg.textContent = '记录失败：' + result.msg + '，请先登录';
+                msg.style.color = '#a32d2d';
+            }
+        })
+        .catch(function(err) { console.log('上报失败：', err); });
+});
+</script>
 
 <?php else: ?>
 <!-- 视频：HTML5 播放器，controls 显示控制条 -->
