@@ -113,6 +113,8 @@ body { font-family:"微软雅黑", sans-serif; background:#f5f7fa; margin:0; pad
 </style>
 </head>
 <body>
+<?php include 'nav.php'; ?>
+
 <div class="wrap">
 <div class="score-box">
 <h1>测试完成！</h1>
@@ -131,8 +133,11 @@ body { font-family:"微软雅黑", sans-serif; background:#f5f7fa; margin:0; pad
 </div>
 <?php endforeach; ?>
 
-<a class="back" href="home.php">返回首页</a>
+<a class="back" href="quiz.php?category_id=<?php echo $paper_id; ?>">再做一次</a>
+<a class="back" href="home.php" style="background:#0c447c;">返回首页</a>
 </div>
+
+<?php include 'footer.php'; ?>
 </body>
 </html>
 

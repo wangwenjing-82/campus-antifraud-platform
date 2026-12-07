@@ -60,24 +60,24 @@ $typeMap = ['single' => '单选', 'multi' => '多选', 'judge' => '判断'];
 <meta charset="utf-8">
 <title><?php echo htmlspecialchars($paper_title, ENT_QUOTES, 'UTF-8'); ?> - 校园反诈科普平台</title>
 <style>
-body { font-family:"微软雅黑", sans-serif; background:#f5f7fa; margin:0; padding:24px; color:#333; }
+body { font-family:"微软雅黑", sans-serif; background:#eef3f9; margin:0; padding:24px; color:#333; line-height:1.6; }
 .wrap { max-width:820px; margin:0 auto; }
-h1 { color:#1a5fb4; }
+h1 { color:#185fa5; }
 .back { color:#666; text-decoration:none; }
 .q { background:#fff; border:1px solid #d0e3f5; border-radius:10px; padding:18px 20px; margin-bottom:14px; }
 .q-title { font-size:15px; font-weight:bold; margin:0 0 12px; line-height:1.6; }
-.tag { font-size:12px; color:#fff; background:#1a5fb4; padding:2px 9px; border-radius:10px; margin-right:8px; }
+.tag { font-size:12px; color:#fff; background:#185fa5; padding:2px 9px; border-radius:10px; margin-right:8px; }
 .score { color:#888; font-size:13px; }
 .opt { display:block; padding:7px 0; cursor:pointer; font-size:14px; }
 .opt input { margin-right:8px; }
-.submit-btn { display:block; width:100%; padding:14px; background:#1a5fb4; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; }
+.submit-btn { display:block; width:100%; padding:14px; background:#185fa5; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; }
 </style>
 </head>
 <body>
 <?php include 'nav.php'; ?>
 
 <div class="wrap">
-<a class="back" href="home.php">← 返回首页</a>
+<a class="back" href="category.php?id=<?php echo $category_id; ?>">← 返回分类</a>
 <h1><?php echo htmlspecialchars($paper_title, ENT_QUOTES, 'UTF-8'); ?></h1>
 <p style="color:#66788a;font-size:14px;">共 <?php echo count($questions); ?> 题，满分 100 分。请认真作答。</p>
 

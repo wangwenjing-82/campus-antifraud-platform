@@ -47,13 +47,13 @@ if ($res === null) {
 <meta charset="utf-8">
 <title><?php echo htmlspecialchars($res['title'], ENT_QUOTES, 'UTF-8'); ?> - 校园反诈科普平台</title>
 <style>
-body { font-family:"微软雅黑", sans-serif; background:#f5f7fa; margin:0; padding:24px; }
+body { font-family:"微软雅黑", sans-serif; background:#eef3f9; margin:0; padding:24px; line-height:1.6; }
 .wrap { max-width:800px; margin:0 auto; }
 .back { color:#666; text-decoration:none; }
-h1 { color:#1a5fb4; }
+h1 { color:#185fa5; }
 .content { background:#fff; border:1px solid #d0e3f5; border-radius:10px; padding:20px; line-height:1.9; color:#333; }
 video { width:100%; border-radius:10px; background:#000; }
-.tag { font-size:12px; color:#fff; background:#1a5fb4; padding:2px 8px; border-radius:10px; }
+.tag { font-size:12px; color:#fff; background:#185fa5; padding:2px 8px; border-radius:10px; }
 </style>
 </head>
 <body>
@@ -131,9 +131,11 @@ video.addEventListener('ended', function() {
 本分类共有 <strong><?php echo $quizCount; ?></strong> 道题，检验一下你的学习成果吧。
 </p>
 <a href="quiz.php?category_id=<?php echo $res['category_id']; ?>"
-   style="display:inline-block;padding:9px 22px;background:#1a5fb4;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold;">
+   style="display:inline-block;padding:9px 22px;background:#185fa5;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold;">
 开始答题 →
 </a>
+</div>
+
 <?php include 'footer.php'; ?>
 
 </div>
