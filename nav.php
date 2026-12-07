@@ -37,6 +37,7 @@ $navItems = [
 <a href="<?php echo $link; ?>" class="<?php echo $current === $linkFile ? 'on' : ''; ?>"><?php echo $label; ?></a>
 <?php endforeach; ?>
 <?php if ($isLoginNav): ?>
+<a href="my_learning.php" class="<?php echo $current === 'my_learning.php' ? 'on' : ''; ?>">我的学习</a>
 <?php if ($navRole === 'admin' || $navRole === 'teacher'): ?>
 <a href="stats.php" class="<?php echo $current === 'stats.php' ? 'on' : ''; ?>">学习统计</a>
 <a href="admin.php" class="<?php echo $current === 'admin.php' ? 'on' : ''; ?>">后台管理</a>

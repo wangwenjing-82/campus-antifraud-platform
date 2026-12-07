@@ -38,6 +38,17 @@ $res2 = $conn->query($sql2);
 while ($row = $res2->fetch_assoc()) {
     $quizzes[] = $row;
 }
+// 6. 查我的图文学习记录，JOIN 资源表拿标题
+$sql3 = "SELECT r.title, mr.status, mr.learn_time
+        FROM material_record mr
+        JOIN resource r ON mr.resource_id = r.id
+        WHERE mr.student_id = $my_id
+        ORDER BY mr.learn_time DESC";
+$materials = [];
+$res3 = $conn->query($sql3);
+while ($row = $res3->fetch_assoc()) {
+    $materials[] = $row;
+}
 $conn->close();
 ?>
 <!DOCTYPE html>
@@ -91,6 +102,19 @@ th { background:#185fa5; color:#fff; }
 <td class="<?php echo $q['score'] >= 60 ? 'ok' : 'warn'; ?>"><?php echo $q['score']; ?> 分</td>
 <td><?php echo $q['correct_rate']; ?>%</td>
 <td><?php echo htmlspecialchars($q['submit_time'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+</tr>
+<?php endforeach; ?>
+</table>
+<h2>三、图文学习</h2>
+<table>
+<tr><th>资源标题</th><th>状态</th><th>学习时间</th></tr>
+<?php foreach ($materials as $m): ?>
+<tr>
+<td><?php echo htmlspecialchars($m['title'], ENT_QUOTES, 'UTF-8'); ?></td>
+<td class="<?php echo $m['status']==='finished' ? 'ok' : 'ongoing'; ?>">
+<?php echo $m['status']==='finished' ? '已完成' : '学习中'; ?>
+</td>
+<td><?php echo htmlspecialchars($m['learn_time'], ENT_QUOTES, 'UTF-8'); ?></td>
 </tr>
 <?php endforeach; ?>
 </table>
