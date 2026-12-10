@@ -20,17 +20,21 @@ $navItems = [
 ];
 ?>
 <style>
-.topbar { background:#0c447c; color:#fff; display:flex; align-items:center; padding:0 28px; height:60px; flex-wrap:wrap; }
-.topbar .brand { font-size:24px; font-weight:bold; letter-spacing:2px; }
-.topbar .nav { margin-left:auto; display:flex; align-items:center; flex-wrap:wrap; }
-.topbar .nav a { color:#cfe3f7; text-decoration:none; font-size:14px; padding:8px 14px; border-radius:6px; }
-.topbar .nav a:hover { background:#185fa5; color:#fff; }
-.topbar .nav a.on { color:#fff; background:#185fa5; }
-.topbar .nav a.btn { background:#185fa5; color:#fff; margin-left:8px; }
+.topbar { background:linear-gradient(120deg,#0c447c,#185fa5 60%,#1d9e75); color:#fff; display:flex; align-items:center; padding:0 32px; min-height:72px; flex-wrap:wrap; box-shadow:0 4px 18px rgba(12,68,124,.18); }
+.topbar .brand { font-size:26px; font-weight:bold; letter-spacing:2px; display:flex; flex-direction:column; line-height:1.2; }
+.topbar .brand .theme-line { font-size:12px; font-weight:normal; color:#ffe6a8; letter-spacing:0; margin-top:4px; }
+.topbar .nav { margin-left:auto; display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.topbar .nav a { color:#e4f0fb; text-decoration:none; font-size:14px; padding:9px 20px; border-radius:22px; border:1px solid rgba(255,255,255,.28); transition:background .2s,color .2s; }
+.topbar .nav a:hover { background:rgba(255,255,255,.16); color:#fff; }
+.topbar .nav a.on { color:#0c447c; background:#fff; border-color:#fff; font-weight:bold; }
+.topbar .nav a.btn { background:#fff; color:#0c447c; border-color:#fff; font-weight:bold; }
 .topbar .nav .user { color:#fff; font-size:14px; padding:8px 12px; }
 </style>
 <div class="topbar">
-<div class="brand">校园反诈科普平台</div>
+<div class="brand">
+<span>校园反诈科普平台</span>
+<span class="theme-line">以"五心"苏式工匠为统一主题 · 为学校设计数字形象 · 用数字技术讲好校园反诈故事</span>
+</div>
 <div class="nav">
 <?php foreach ($navItems as $label => $link): ?>
 <?php $linkFile = strtok($link, '?'); // 取 ? 前面的文件名用于高亮判断 ?>
