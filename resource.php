@@ -23,7 +23,14 @@ if ($row = $result->fetch_assoc()) {
 }
 $stmt->close();
 
-// 查该分类下有多少道题，用于显示"小测入口"
+// 4. 容错：没查到（id 不存在或已下架）就提示并停止
+//    注意：这句必须放在下面"查题目数"之前，否则 $res 为 null 时取 $res['category_id'] 会报错
+if ($res === null) {
+    $conn->close();
+    die('资源不存在或已下架，<a href="home.php">返回首页</a>');
+}
+
+// 5. 查该分类下有多少道题，用于显示"小测入口"（此时 $res 一定有值）
 $quizCount = 0;
 $stmt2 = $conn->prepare("SELECT COUNT(*) AS cnt FROM question WHERE category_id = ?");
 $stmt2->bind_param('i', $res['category_id']);
@@ -35,11 +42,6 @@ if ($row2 = $r2->fetch_assoc()) {
 $stmt2->close();
 
 $conn->close();
-
-// 4. 容错：没查到（id 不存在或已下架）就提示并停止
-if ($res === null) {
-    die('资源不存在或已下架，<a href="home.php">返回首页</a>');
-}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -47,13 +49,23 @@ if ($res === null) {
 <meta charset="utf-8">
 <title><?php echo htmlspecialchars($res['title'], ENT_QUOTES, 'UTF-8'); ?> - 校园反诈科普平台</title>
 <style>
-body { font-family:"微软雅黑", sans-serif; background:#eef3f9; margin:0; padding:24px; line-height:1.6; }
-.wrap { max-width:800px; margin:0 auto; }
-.back { color:#666; text-decoration:none; }
-h1 { color:#185fa5; }
-.content { background:#fff; border:1px solid #d0e3f5; border-radius:10px; padding:20px; line-height:1.9; color:#333; }
-video { width:100%; border-radius:10px; background:#000; }
-.tag { font-size:12px; color:#fff; background:#185fa5; padding:2px 8px; border-radius:10px; }
+* { box-sizing:border-box; }
+body { font-family:"微软雅黑","PingFang SC",sans-serif; background:linear-gradient(180deg,#e7f0fa 0%,#f4f8fd 35%,#eef3f9 100%); margin:0; color:#33445a; line-height:1.6; min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:26px 24px 50px; }
+.back { color:#66788a; text-decoration:none; font-size:14px; }
+.title-bar { background:#fff; border-radius:14px; padding:20px 24px; margin:16px 0 20px; box-shadow:0 4px 18px rgba(28,80,140,.07); }
+.title-bar h1 { color:#0c447c; font-size:24px; margin:0 0 10px; }
+.tag { font-size:12px; color:#fff; background:#185fa5; padding:3px 11px; border-radius:10px; }
+.content { background:#fff; border-radius:14px; padding:24px 28px; box-shadow:0 4px 18px rgba(28,80,140,.07); line-height:2; color:#3a4a5c; font-size:15px; }
+video { width:100%; border-radius:14px; background:#000; box-shadow:0 8px 24px rgba(12,68,124,.18); }
+.vid-note { color:#7a8ca0; font-size:13px; margin-top:10px; }
+.btn-learned { display:inline-block; margin-top:16px; padding:11px 26px; background:linear-gradient(90deg,#1d9e75,#0f6e56); color:#fff; border:none; border-radius:24px; font-weight:bold; cursor:pointer; box-shadow:0 4px 14px rgba(15,110,86,.25); }
+.btn-learned:disabled { background:#9bb3aa; cursor:default; box-shadow:none; }
+.learn-msg { margin-left:12px; color:#66788a; font-size:14px; }
+.quiz-entry { margin-top:22px; background:linear-gradient(120deg,#0c447c,#185fa5); color:#fff; border-radius:16px; padding:24px 28px; box-shadow:0 8px 24px rgba(12,68,124,.2); }
+.quiz-entry h2 { margin:0 0 8px; font-size:19px; }
+.quiz-entry p { margin:0 0 16px; font-size:14px; color:#cfe3f7; }
+.quiz-entry a { display:inline-block; padding:10px 24px; background:#fff; color:#0c447c; border-radius:22px; text-decoration:none; font-weight:bold; }
 </style>
 </head>
 <body>
@@ -61,20 +73,17 @@ video { width:100%; border-radius:10px; background:#000; }
 
 <div class="wrap">
 <a class="back" href="category.php?id=<?php echo $res['category_id']; ?>">← 返回分类</a>
+<div class="title-bar">
 <h1><?php echo htmlspecialchars($res['title'], ENT_QUOTES, 'UTF-8'); ?></h1>
-<p><span class="tag"><?php echo $res['type'] === 'video' ? '视频' : '图文'; ?></span></p>
+<span class="tag"><?php echo $res['type'] === 'video' ? '视频' : '图文'; ?></span>
+</div>
 
 <?php if ($res['type'] === 'article'): ?>
 <!-- 图文：显示正文，nl2br 把换行变成网页的换行 -->
 <div class="content"><?php echo nl2br(htmlspecialchars($res['content'], ENT_QUOTES, 'UTF-8')); ?></div>
 <!-- 图文：标记已学按钮 -->
-<div style="margin-top:16px;">
-<button id="btnLearned" type="button"
-        style="padding:10px 24px;background:#0f6e56;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">
-标记已学
-</button>
-<span id="learnMsg" style="margin-left:12px;color:#66788a;font-size:14px;"></span>
-</div>
+<button id="btnLearned" class="btn-learned" type="button">✓ 标记已学</button>
+<span id="learnMsg" class="learn-msg"></span>
 <script>
 // 图文标记已学：点按钮异步上报，写入 material_record
 var btn = document.getElementById('btnLearned');
@@ -104,7 +113,7 @@ btn.addEventListener('click', function() {
 <video id="myVideo" controls preload="metadata" src="<?php echo htmlspecialchars($res['file_path'], ENT_QUOTES, 'UTF-8'); ?>">
 您的浏览器不支持视频播放。
 </video>
-<p style="color:#888;font-size:13px;">视频总时长：<?php echo intval($res['duration']); ?> 秒</p>
+<p class="vid-note">视频总时长：<?php echo intval($res['duration']); ?> 秒</p>
 <script>
 var video = document.getElementById('myVideo');
 var watched = 0;
@@ -113,7 +122,7 @@ var resourceId = <?php echo $res['id']; ?>;
 var studentId = <?php echo isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0; ?>;
 var duration = <?php echo intval($res['duration']); ?>;
 
-// ===== 新增①：异步上报函数（放在变量下面、事件上面）=====
+// ===== 新增①：异步上报函数 =====
 function report(isFinished) {
     var data = new FormData();
     data.append('student_id', studentId);
@@ -142,29 +151,23 @@ video.addEventListener('play', function() {
 video.addEventListener('pause', function() {
     watched += video.currentTime - lastTime;
     console.log('暂停，累计观看 ' + watched.toFixed(1) + ' 秒');
-    report(false);          // ← 新增②：暂停时上报一次（未完成）
+    report(false);          // 暂停时上报一次（未完成）
 });
 
 // 事件3：播放结束
 video.addEventListener('ended', function() {
     watched += video.currentTime - lastTime;
     console.log('播放结束，累计观看 ' + watched.toFixed(1) + ' 秒');
-    report(true);           // ← 新增②：结束时上报（标记完成）
+    report(true);           // 结束时上报（标记完成）
 });
 </script>
 
 <?php endif; ?>
 
-</div>
-<div class="quiz-entry" style="background:#fff;border:1px solid #d0e3f5;border-radius:10px;padding:18px 20px;margin-top:20px;">
-<h2 style="color:#0f6e56;font-size:18px;margin:0 0 8px;">📝 学完了？来做个小测</h2>
-<p style="color:#66788a;font-size:14px;margin:0 0 12px;">
-本分类共有 <strong><?php echo $quizCount; ?></strong> 道题，检验一下你的学习成果吧。
-</p>
-<a href="quiz.php?category_id=<?php echo $res['category_id']; ?>"
-   style="display:inline-block;padding:9px 22px;background:#185fa5;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold;">
-开始答题 →
-</a>
+<div class="quiz-entry">
+<h2>📝 学完了？来做个小测</h2>
+<p>本分类共有 <strong><?php echo $quizCount; ?></strong> 道题，检验一下你的学习成果吧。</p>
+<a href="quiz.php?category_id=<?php echo $res['category_id']; ?>">开始答题 →</a>
 </div>
 
 <?php include 'footer.php'; ?>

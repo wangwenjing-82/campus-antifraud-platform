@@ -2,8 +2,9 @@
 // 我的学习 - 学生查看自己的学习记录
 // 第一步：视频观看记录
 
-// 1. 权限校验：必须登录才能看
+// 1. 权限校验：必须登录，且只有学生能看（管理员/教师不学习，无个人学习记录）
 include 'auth.php';
+require_role('student');
 
 // 2. 连接数据库
 $conn = @new mysqli('localhost', 'root', '', 'campus_antifraud');

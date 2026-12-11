@@ -37,13 +37,7 @@ $sql = "SELECT q.id, q.type, q.title, q.options, q.answer,
 $stmt = $conn->prepare($sql);
 $stmt->bind_param('i', $paper_id);
 $stmt->execute();
-$result = $stmt->get_result();
-
-$questions = [];
-while ($row = $result->fetch_assoc()) {
-    $row['options_arr'] = json_decode($row['options'], true);  // 解析 JSON 选项
-    $questions[] = $row;
-}
+$questions = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 $conn->close();
 
@@ -60,17 +54,24 @@ $typeMap = ['single' => '单选', 'multi' => '多选', 'judge' => '判断'];
 <meta charset="utf-8">
 <title><?php echo htmlspecialchars($paper_title, ENT_QUOTES, 'UTF-8'); ?> - 校园反诈科普平台</title>
 <style>
-body { font-family:"微软雅黑", sans-serif; background:#eef3f9; margin:0; padding:24px; color:#333; line-height:1.6; }
-.wrap { max-width:820px; margin:0 auto; }
-h1 { color:#185fa5; }
-.back { color:#666; text-decoration:none; }
-.q { background:#fff; border:1px solid #d0e3f5; border-radius:10px; padding:18px 20px; margin-bottom:14px; }
-.q-title { font-size:15px; font-weight:bold; margin:0 0 12px; line-height:1.6; }
-.tag { font-size:12px; color:#fff; background:#185fa5; padding:2px 9px; border-radius:10px; margin-right:8px; }
-.score { color:#888; font-size:13px; }
-.opt { display:block; padding:7px 0; cursor:pointer; font-size:14px; }
-.opt input { margin-right:8px; }
-.submit-btn { display:block; width:100%; padding:14px; background:#185fa5; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; }
+* { box-sizing:border-box; }
+body { font-family:"微软雅黑","PingFang SC",sans-serif; background:linear-gradient(180deg,#e7f0fa 0%,#f4f8fd 35%,#eef3f9 100%); margin:0; color:#33445a; line-height:1.6; min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:26px 24px 50px; }
+.back { color:#66788a; text-decoration:none; font-size:14px; }
+.paper-head { background:linear-gradient(120deg,#0c447c,#185fa5); color:#fff; border-radius:16px; padding:24px 30px; margin:16px 0 22px; box-shadow:0 8px 24px rgba(12,68,124,.2); }
+.paper-head h1 { margin:0 0 6px; font-size:25px; }
+.paper-head p { margin:0; font-size:14px; color:#cfe3f7; }
+.progress { height:9px; background:rgba(255,255,255,.25); border-radius:5px; margin-top:16px; overflow:hidden; }
+.progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ffe6a8,#ffd166); border-radius:5px; transition:width .3s; }
+.q { background:#fff; border:1px solid #e3ebf4; border-radius:14px; padding:20px 24px; margin-bottom:15px; box-shadow:0 4px 16px rgba(28,80,140,.06); }
+.q-title { font-size:15px; font-weight:bold; margin:0 0 14px; display:flex; align-items:flex-start; gap:10px; line-height:1.6; }
+.num { flex:none; width:28px; height:28px; border-radius:50%; background:#185fa5; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.tag { flex:none; font-size:12px; color:#fff; background:#1d9e75; padding:2px 10px; border-radius:10px; font-weight:normal; }
+.score { color:#95a5b6; font-size:12px; font-weight:normal; margin-left:auto; white-space:nowrap; }
+.opt { display:block; padding:10px 14px; margin:7px 0 7px 38px; border:1px solid #eef2f7; border-radius:9px; font-size:14px; cursor:pointer; transition:background .15s,border-color .15s; }
+.opt:hover { background:#f0f7ff; border-color:#185fa5; }
+.opt input { margin-right:10px; accent-color:#185fa5; }
+.submit { width:100%; padding:15px; background:linear-gradient(90deg,#185fa5,#1d9e75); color:#fff; border:none; border-radius:26px; font-size:16px; font-weight:bold; cursor:pointer; margin-top:10px; box-shadow:0 6px 18px rgba(12,68,124,.25); }
 </style>
 </head>
 <body>
@@ -78,18 +79,23 @@ h1 { color:#185fa5; }
 
 <div class="wrap">
 <a class="back" href="category.php?id=<?php echo $category_id; ?>">← 返回分类</a>
+<div class="paper-head">
 <h1><?php echo htmlspecialchars($paper_title, ENT_QUOTES, 'UTF-8'); ?></h1>
-<p style="color:#66788a;font-size:14px;">共 <?php echo count($questions); ?> 题，满分 100 分。请认真作答。</p>
+<p>共 <?php echo count($questions); ?> 题，满分 100 分 · <span id="progText">已答 0 题，请认真作答</span></p>
+<div class="progress"><i id="progBar"></i></div>
+</div>
 
-<form method="post" action="submit_quiz.php">
+<form method="post" action="submit_quiz.php" id="quizForm">
 <!-- 隐藏字段：把试卷id传给判分页 -->
 <input type="hidden" name="paper_id" value="<?php echo $paper_id; ?>">
 
 <?php foreach ($questions as $i => $q): ?>
 <div class="q">
 <p class="q-title">
+<span class="num"><?php echo $i + 1; ?></span>
 <span class="tag"><?php echo htmlspecialchars($typeMap[$q['type']] ?? $q['type'], ENT_QUOTES, 'UTF-8'); ?></span>
-第 <?php echo $i + 1; ?> 题（<?php echo intval($q['score']); ?>分）：<?php echo htmlspecialchars($q['title'], ENT_QUOTES, 'UTF-8'); ?>
+<span><?php echo htmlspecialchars($q['title'], ENT_QUOTES, 'UTF-8'); ?></span>
+<span class="score"><?php echo intval($q['score']); ?>分</span>
 </p>
 
 <?php if (is_array($q['options_arr'])): ?>
@@ -108,11 +114,30 @@ $inputType = ($q['type'] === 'multi') ? 'checkbox' : 'radio';
 </div>
 <?php endforeach; ?>
 
-<button type="submit" class="submit-btn">提交试卷，查看成绩</button>
+<button type="submit" class="submit">提交试卷，查看成绩 →</button>
 </form>
 
 <?php include 'footer.php'; ?>
 
 </div>
+<script>
+// 答题进度：每个题目块里只要选了任意一个选项，就算已答
+(function () {
+    var form = document.getElementById('quizForm');
+    var qs = form.querySelectorAll('.q');
+    var bar = document.getElementById('progBar');
+    var text = document.getElementById('progText');
+    function refresh() {
+        var done = 0;
+        for (var i = 0; i < qs.length; i++) {
+            if (qs[i].querySelector('input:checked')) done++;
+        }
+        bar.style.width = (done / qs.length * 100) + '%';
+        text.textContent = '已答 ' + done + ' / ' + qs.length + ' 题';
+    }
+    form.addEventListener('change', refresh);
+    refresh();
+})();
+</script>
 </body>
 </html>
